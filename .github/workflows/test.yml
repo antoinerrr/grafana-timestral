@@ -27,6 +27,25 @@ jobs:
       - run: npm run typecheck && npm test
         working-directory: plugin
 
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: plugin/go.mod
+          cache-dependency-path: plugin/go.sum
+      - run: go vet ./...
+        working-directory: plugin
+      - run: go test ./...
+        working-directory: plugin
+      - run: |
+          GOOS=linux GOARCH=amd64 go build -o dist/gpx_timestral_linux_amd64 ./pkg/plugin
+          GOOS=linux GOARCH=arm64 go build -o dist/gpx_timestral_linux_arm64 ./pkg/plugin
+          GOOS=darwin GOARCH=arm64 go build -o dist/gpx_timestral_darwin_arm64 ./pkg/plugin
+        working-directory: plugin
+
   service:
     runs-on: ubuntu-latest
     timeout-minutes: 20
